@@ -249,7 +249,7 @@ for v in C.VERFAHREN:
     zeile["Steigung gegen D (10 bis 200)"] = "–" if s is None else z(s, 2)
     zeilen.append(zeile)
 st.dataframe(zeilen, hide_index=True, width="stretch")
-st.caption("„Anteil“ = Zuschlag / (D · Σ Δ). Ein Anteil über 1 kommt bei kleinem D vor (nicht bei QPM-D) und widerspricht Satz 7 nicht (er vergleicht mit 8 ln n / Δ plus Σ Δ · G*, nicht mit dem Regret ohne Verzögerung). "
+st.caption("„Anteil“ = Zuschlag / (D · Σ Δ). Ein Anteil über 1 kommt bei kleinem D vor (nicht bei QPM-D) und widerspricht Satz 7 nicht (seine Schranke besteht aus Termen mit 8 ln T / Δ und Σ Δ · G*, er vergleicht nicht mit dem Regret ohne Verzögerung). "
            "Die Steigung gegen D ist 1, wenn sich der Zuschlag bei doppelter Verzögerung verdoppelt; „–“: nicht alle fünf Werte (D = 10, 20, 50, 100, 200) liegen klar über null.")
 
 st.markdown("---")
@@ -344,7 +344,7 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist |
 |---|---|
 | **Die Verzögerung hängt nicht von der Wahl ab** | Hängt sie von der Station ab (langsame Stationen antworten später), ist hier nichts gemessen. |
-| **Eine Instanzfamilie** | Eine Station um die Lücke besser, alle anderen gleich; Armzahl und Horizont in den Rastern nur bei Lücke 0,1; K bis 20; T bis 100.000 in den Rastern, Stapel, zufällige Verzögerung und Lücke nur bei T = 10.000 und K = 5. |
+| **Eine Instanzfamilie** | Eine Station um die Lücke besser, alle anderen gleich; K bis 20. Die vorgerechnete Tabelle variiert Armzahl und Horizont (bis T = 100.000) nur bei Lücke 0,1 und rechnet Stapel, zufällige Verzögerung und den Lückenvergleich nur bei T = 10.000 und K = 5. Live lässt sich die Lücke bis T = 3000 frei wählen. |
 | **Jede Antwort kommt an** | Verlorene oder anonyme Antworten (man weiß nicht, zu welcher Wahl sie gehören) sind nicht untersucht. |
 | **Stationäre Welt** | Ändern sich die Raten, addieren sich Verzögerung und Wandel; dazu ist hier nichts gemessen (siehe das Stück über den Wandel). |
 | **„Etwa proportional“** | Eine Steigung über vier Armzahlen bei festen Horizonten, keine Aussage für T gegen unendlich. |
@@ -356,21 +356,21 @@ st.markdown("---")
 with st.expander("📐 Mathematische Formulierung"):
     st.markdown(
         r"""
-**Gegeben und gesucht.** $K$ Stationen mit Bernoulli-Belohnungen, unbekannte Raten $\theta_i$, $\Delta_i = \max_j \theta_j - \theta_i$. In Runde $t = 1, \dots, n$ wird eine Station $I_t$ gewählt; die Belohnung wird erst am Ende der Runde
-$t + \tau_t$ sichtbar, $\tau_t$ unabhängig von den Wahlen. Gesucht ist der Pseudo-Regret $R_n = \sum_{t \le n} \Delta_{I_t}$ und sein **Zuschlag** $R_n(\tau) - R_n(0)$.
+**Gegeben und gesucht.** $K$ Stationen mit Bernoulli-Belohnungen, unbekannte Raten $\theta_i$, $\Delta_i = \max_j \theta_j - \theta_i$. In Runde $t = 1, \dots, T$ wird eine Station $I_t$ gewählt; die Belohnung wird erst am Ende der Runde
+$t + \tau_t$ sichtbar, $\tau_t$ unabhängig von den Wahlen. Gesucht ist der Pseudo-Regret $R_T = \sum_{t \le T} \Delta_{I_t}$ und sein **Zuschlag** $R_T(\tau) - R_T(0)$.
 
 **Offene Antworten** (Joulani, György, Szepesvári 2013): vor der Wahl in Runde $t$ fehlen von Station $i$
-$$G_{i,t} = \sum_{s < t} \mathbb 1\{s + \tau_s \ge t,\; I_s = i\}, \qquad G^*_{i,n} = \max_{t \le n} G_{i,t}.$$
+$$G_{i,t} = \sum_{s < t} \mathbb 1\{s + \tau_s \ge t,\; I_s = i\}, \qquad G^*_{i,T} = \max_{t \le T} G_{i,t}.$$
 Bei fester Verzögerung $D$ ist nach $D$ Runden $\sum_i G_{i,t} = D$.
 
 **Delayed-UCB1**: $I_t = \arg\max_i \; \hat\mu_{i,S_i} + \sqrt{2 \ln(t-1) / S_i}$, $S_i$ = Zahl der eingetroffenen Antworten der Station $i$. **Abweichung:** Die Quelle verwendet in diesem Index $\ln t$, die Demo
-$\ln(t-1)$ (so viele Ziehungen sind vorausgegangen); Satz 7 ist für den Index mit $\ln t$ formuliert. **Satz 7:**
-$E[R_n] \le \sum_{i: \Delta_i > 0} \big( 8 \ln n / \Delta_i + 3{,}5\,\Delta_i \big) + \sum_i \Delta_i \, E[G^*_{i,n}]$.
+$\ln(t-1)$ (so viele Ziehungen sind vorausgegangen); Satz 7 ist für den Index mit $\ln t$ formuliert. **Satz 7** (Belohnungen je Station i.i.d., die verschiedener Stationen voneinander unabhängig, Verzögerungen
+unabhängig von den Belohnungen): $E[R_T] \le \sum_{i: \Delta_i > 0} \big( 8 \ln T / \Delta_i + 3{,}5\,\Delta_i \big) + \sum_i \Delta_i \, E[G^*_{i,T}]$.
 
 **QPM-D** (Algorithmus 2): die eingetroffenen Belohnungen warten je Station in einer Schlange; ein Basisverfahren (hier UCB1) wird nur daraus gefüttert, und solange für seine Wahl nichts wartet, wird genau diese Station gezogen.
-**Satz 6** (i.i.d. Belohnungen, unabhängige Verzögerungen): $E[R_n] \le E[R_n^{\text{Basis}}] + \sum_i \Delta_i \, E[G^*_{i,n}]$, mit dem Basis-Regret in derselben Welt ohne Verzögerung.
+**Satz 6** (Belohnungen je Station i.i.d., die verschiedener Stationen voneinander unabhängig, Verzögerungen unabhängig von den Belohnungen): $E[R_T] \le E[R_T^{\text{Basis}}] + \sum_i \Delta_i \, E[G^*_{i,T}]$, mit dem Basis-Regret in derselben Welt ohne Verzögerung.
 
-**Lemma 2** (i.i.d. Verzögerungen mit endlichem Mittel): $E[G^*_n] \le E[\tau] + 2 \ln n + \sqrt{4 E[\tau] \ln n} + 1$ für die Gesamtzahl aller Stationen.
+**Lemma 2** (i.i.d. Verzögerungen mit endlichem Mittel): $E[G^*_T] \le E[\tau] + 2 \ln T + \sqrt{4 E[\tau] \ln T} + 1$ für die Gesamtzahl aller Stationen.
 
 **Eigene Variante (Voraus-Zählung, nicht aus einer Quelle):** $\hat\mu_{i,S_i} + \sqrt{2 \ln(t-1) / T_i}$ mit $T_i$ = Zahl **aller** Ziehungen (auch offener), $\hat\mu = 1$, solange nichts eingetroffen ist; $+\infty$ nur für nie gezogene Stationen.
 Dafür gibt es hier keinen Satz.

@@ -23,9 +23,9 @@ Kurz, für Lücke 0,1 und feste Verzögerung *D* = 50 oder 200: **Bei langem Hor
 
 * **Zufall:** zählerbasierte, vektorisierte SplitMix64-Ströme (`bvz_rng.py`); Beta-Werte über die inverse Verteilungsfunktion (SciPy). Gleichstände entscheidet die kleinste Stationsnummer.
 * **Zwei Rechenwege:** Abschnitt 1 und 2 der App rechnen live (bis *T* = 3000, 30 Läufe). Die Abschnitte 3 bis 7 benutzen die **vorgerechnete Tabelle** `bvz_tabellen.json` (300 Läufe, Zufalls-Seed 2026, Horizonte bis 100.000 Runden), erzeugt mit `python tools/bvz_tabellen.py`.
-* **Vergleiche:** „klar“ heißt mehr als zwei Standardfehler, bei gleichen Welten der Standardfehler der je Lauf gepaarten Differenz; eine feste Regel dieser Demo, kein Test mit Korrektur für viele Vergleiche.
+* **Vergleiche:** „klar“ heißt mehr als zwei Standardfehler; eine feste Regel dieser Demo, kein Test mit Korrektur für viele Vergleiche. Verdikte der App, Stapel, zufällige Verzögerung und Seed-Prüfung benutzen den Standardfehler der je Lauf gepaarten Differenz. Die Zählungen „Thompson klar weniger oder mehr“ über die Zellen des Armzahlrasters und über *D* = 1 bis 500 setzen ihn dagegen aus den Standardfehlern der beiden Zellen zusammen (ungepaart), weil die Tabelle je Zelle nur Kennzahlen speichert.
 * **Weitere Zufalls-Seeds** (777, 1, 12345) nur für die Vergleiche, die am Seed hängen können: zufällige gegen feste Verzögerung und Thompson gegen Delayed-UCB1 bei *D* = 500 und *T* = 1000.
-* **Literatur:** Joulani, György, Szepesvári, *Online Learning under Delayed Feedback*, ICML 2013 (nur die Kurzfassung gelesen: Algorithmus 2, Gleichung 6, Satz 6, Satz 7, Lemma 2; die Beweise in der erweiterten Fassung nicht). **Abweichung:** Die Quelle verwendet im UCB1-Index von Delayed-UCB1 ln *t*, die Demo ln(*t* − 1), den Logarithmus der Zahl der vorausgegangenen Ziehungen. Satz 7 ist für ln *t* formuliert. Thompson mit Verzögerung, gesammelte Rückmeldung und die eigene Variante sind durch diese Quelle nicht abgedeckt.
+* **Literatur:** Joulani, György, Szepesvári, *Online Learning under Delayed Feedback*, ICML 2013; gelesen in der erweiterten Fassung ([arXiv 1306.0686v2](https://arxiv.org/abs/1306.0686)): Algorithmus 2, Gleichung 6, Satz 6, Satz 7 mit Beweis in Anhang B.1, Lemma 2. Die Sätze 6 und 7 setzen voraus, dass die Belohnungen verschiedener Stationen voneinander unabhängig sind; in der Welt der Demo ist das so. **Abweichung:** Die Quelle verwendet im UCB1-Index von Delayed-UCB1 ln *t*, die Demo ln(*t* − 1), den Logarithmus der Zahl der vorausgegangenen Ziehungen. Satz 7 ist für ln *t* formuliert. Thompson mit Verzögerung, gesammelte Rückmeldung und die eigene Variante sind durch diese Quelle nicht abgedeckt.
 
 ## Befunde (gemessen, keine Behauptungen)
 
@@ -81,7 +81,7 @@ Messbasis, wenn nichts anderes steht: die vorgerechnete Tabelle (300 Läufe, Zuf
 
 ## Ehrliche Grenzen
 
-* **Eine Instanzfamilie:** eine Station um die Lücke besser, alle anderen gleich; *K* bis 20; *T* bis 100.000 im Raster; Stapel, zufällige Verzögerung und Lücke nur bei *T* = 10.000 und *K* = 5.
+* **Eine Instanzfamilie:** eine Station um die Lücke besser, alle anderen gleich; *K* bis 20; *T* bis 100.000 im Raster; die Tabelle rechnet Stapel, zufällige Verzögerung und den Lückenvergleich nur bei *T* = 10.000 und *K* = 5. Bei *T* = 3000 ist zusätzlich Delayed-UCB1 für die Lücken 0,2 und 0,3 über alle vier Armzahlen gerechnet (Befunde oben, die Tests rechnen es neu).
 * **Ein Zufalls-Seed** für die Tabelle (2026). Weitere Seeds nur für zufällige gegen feste Verzögerung und Thompson bei *D* = 500, *T* = 1000.
 * **„Etwa proportional“** ist eine Steigung über vier Armzahlen bei festen Horizonten, keine Aussage für *T* gegen unendlich.
 * **Die Verzögerung hängt nicht von der Wahl ab;** verlorene oder anonyme Antworten und eine Welt, die sich ändert, sind nicht untersucht.
@@ -90,7 +90,7 @@ Messbasis, wenn nichts anderes steht: die vorgerechnete Tabelle (300 Läufe, Zuf
 
 ## Verifikation
 
-Die Suite hat 182 Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Linux-CI läuft mit Python 3.12, ist aber noch nicht gelaufen.
+Die Suite hat 182 Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Suite läuft außerdem in der Linux-CI (Python 3.12).
 
 * **Handrechnung** (`tests/test_algorithm.py`): zwei Stationen ohne Zufall, *D* = 2: Delayed-UCB1 und QPM-D Regret 3 gegen 2 ohne Verzögerung; die Ankunftsregel; SplitMix64.
 * **Orakel** (`tests/test_oracle_verzoegerung.py`): eine einfache skalare Fassung aller Verfahren und Verzögerungsarten wählt Zug für Zug dieselben Stationen wie die vektorisierte; Satz 6, Satz 7 und Lemma 2 als Eigenschaften.
