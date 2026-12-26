@@ -58,6 +58,19 @@ Verzögerung**, ein **🧮 Beispiel von Hand**, **🚧 Wo die Annahmen enden** u
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/spaete-antwort-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter wählt immer wieder eine **Ladestation** und erfährt erst viele Ladungen später, ob sie schnell geladen hat. Bis dahin wählt er mit altem Wissen weiter. Das kostet zusätzlich, denn eine schlechtere Station kann er mehrmals wählen, bevor er die Antworten von dort kennt.
+
+Liegt die beste Station nur wenig vorn, wächst dieser **Zuschlag** bei Verfahren mit Bonus für wenig Erprobtes in den Rechnungen bei langen Läufen etwa mit der Zahl der schlechteren Stationen, bei kurzen weit weniger. Ein Verfahren, das nach Erfolgsaussicht würfelt, zahlt bei langen Läufen oft weniger, aber nicht in jedem Fall. Die Demo lässt die Verfahren auf denselben erfundenen Stationen antreten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/spaete-antwort-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So ist die Demo aufgebaut", expanded=True):
     st.markdown(
         """
@@ -354,6 +367,23 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/spaete-antwort-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $K$ Stationen mit unbekannten Erfolgswahrscheinlichkeiten und eine Verzögerung, nach der die Antwort einer Runde sichtbar wird. In jeder Runde wird eine Station gewählt, ohne die offenen Antworten zu kennen. Gesucht ist eine Wahlregel mit kleinem Regret. Der Zuschlag vergleicht sie mit demselben Verfahren ohne Verzögerung.
+
+| Symbol | Bedeutung |
+|---|---|
+| $K$, $n$ | Zahl der Stationen bzw. der Runden |
+| $\theta_i$, $\Delta_i$ | Erfolgswahrscheinlichkeit der Station $i$ und ihr Abstand zur besten |
+| $\tau_t$, $D$, $B$ | Verzögerung der Runde $t$, ihr fester Wert bzw. die Stapelgröße |
+| $G_{i,t}$, $G^*_{i,n}$ | offene Antworten der Station $i$ in Runde $t$ und ihr Höchststand bis Runde $n$ |
+| $S_i$, $T_i$ | eingetroffene Antworten und alle Ziehungen der Station $i$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/spaete-antwort-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** $K$ Stationen mit Bernoulli-Belohnungen, unbekannte Raten $\theta_i$, $\Delta_i = \max_j \theta_j - \theta_i$. In Runde $t = 1, \dots, T$ wird eine Station $I_t$ gewählt; die Belohnung wird erst am Ende der Runde
